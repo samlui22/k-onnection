@@ -6,7 +6,7 @@
 let page = 0;
 let selectedConcert = 0;
 let selectedMeetup = 0;
-const S = 440 / 390;   
+const S = 440 / 390;   // layout designed at 390 wide, scaled up to the 440 canvas
 let buttons = [];
 
 const concerts = [
@@ -28,6 +28,9 @@ const LIGHT = [255, 231, 243];
 const GRAY = [120, 120, 130];
 const LIGHTGRAY = [235, 235, 240];
 
+// ---------- ARTIST PHOTOS ----------
+// (The <img> tags in the old version were HTML, which breaks JavaScript.
+//  Images are loaded with loadImage() in preload() instead.)
 const imgs = {};
 const PHOTO_FILES = {
   ateez: "img/ATEEZ.jpeg",
@@ -38,6 +41,15 @@ const PHOTO_FILES = {
   cs: "img/CPSL.jpeg",
 };
 
+function preload() {
+  for (const k in PHOTO_FILES) {
+    imgs[k] = null;
+    // if a file isn't uploaded, the sketch still runs and shows a placeholder
+    loadImage(PHOTO_FILES[k], (im) => (imgs[k] = im), () => (imgs[k] = null));
+  }
+}
+
+// circular photo with a white ring (gray placeholder if the image is missing)
 function avatar(key, cx, cy, d, label = key) {
   const img = imgs[key];
   push();
@@ -175,7 +187,7 @@ function drawWelcome() {
     noStroke();
     rect(24, y, 10, 112, 14, 0, 0, 14);
 
-    avatar(c.key, 88, y + 56, 84);  
+    avatar(c.key, 88, y + 56, 84);   // artist photo next to the name
 
     fill(...DARK);
     textStyle(BOLD);
@@ -230,6 +242,7 @@ function drawMeetups() {
     const sel = i === selectedMeetup;
     card(24, y, 342, 108, sel);
 
+    avatar(m.key, 80, y + 54, 72, m.title);   // meetup photo (placeholder until uploaded)
 
     fill(...DARK);
     textStyle(BOLD);
